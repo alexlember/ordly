@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: ordlybot
+  datasource:
+    url: jdbc:sqlite:data/bot.db
+    driver-class-name: org.sqlite.JDBC
+
+telegram:
+  bot:
+    token: ${TELEGRAM_BOT_TOKEN:}
+    username: ${TELEGRAM_BOT_USERNAME:OrdlyBot}
+
+words:
+  source: ${WORDS_SOURCE:google}
+  scheduler:
+    spreadsheet-sync-enabled: ${SPREADSHEET_SYNC_ENABLED:true}
+    spreadsheet-sync-cron: ${SPREADSHEET_SYNC_CRON:0 0 18 * * TUE,THU}
+  google:
+    spreadsheet-id: ${GOOGLE_SHEETS_SPREADSHEET_ID:}
+    credentials-path: ${GOOGLE_SHEETS_CREDENTIALS_PATH:}
+    range: ${GOOGLE_SHEETS_RANGE:A:Z}
+    sync-from: ${GOOGLE_SHEETS_SYNC_FROM:}

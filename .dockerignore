@@ -1,0 +1,13 @@
+.git
+.gradle
+.gradle-home
+.idea
+.kotlin
+build/classes
+build/kotlin
+build/reports
+build/test-results
+data
+secrets
+*.db
+*.db-*

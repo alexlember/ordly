@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    url: "jdbc:sqlite:file:ordlybot-test?mode=memory&cache=shared"
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 1
+
+telegram:
+  bot:
+    token: ""
+    username: "OrdlyBotTest"
+
+words:
+  source: mock
+  scheduler:
+    spreadsheet-sync-enabled: false
