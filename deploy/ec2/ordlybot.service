@@ -9,6 +9,7 @@ User=ordlybot
 Group=ordlybot
 WorkingDirectory=/var/lib/ordlybot
 EnvironmentFile=/etc/ordlybot/ordlybot.env
+Environment=TZ=Europe/Stockholm
 ExecStart=/usr/bin/java $JAVA_OPTS -jar /opt/ordlybot/ordlybot.jar
 Restart=always
 RestartSec=10

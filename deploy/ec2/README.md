@@ -80,12 +80,14 @@ GOOGLE_SHEETS_RANGE=A:Z
 GOOGLE_SHEETS_SYNC_FROM=
 
 SPREADSHEET_SYNC_ENABLED=true
-SPREADSHEET_SYNC_CRON=0 */10 * * * *
+SPREADSHEET_SYNC_CRON=0 0 21 * * TUE,THU
 
 JAVA_OPTS=-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Dfile.encoding=UTF-8
 ```
 
 `secrets/` is ignored by Git. Do not commit the real env file, SSH key, or Google credentials.
+
+The EC2 service sets `TZ=Europe/Stockholm`, so the cron above runs at 21:00 Stockholm time on Tuesday and Thursday.
 
 ### Add Google Sheets credentials
 

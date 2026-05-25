@@ -14,7 +14,7 @@ words:
   source: ${WORDS_SOURCE:google}
   scheduler:
     spreadsheet-sync-enabled: ${SPREADSHEET_SYNC_ENABLED:true}
-    spreadsheet-sync-cron: ${SPREADSHEET_SYNC_CRON:0 0 18 * * TUE,THU}
+    spreadsheet-sync-cron: ${SPREADSHEET_SYNC_CRON:0 0 21 * * TUE,THU}
   google:
     spreadsheet-id: ${GOOGLE_SHEETS_SPREADSHEET_ID:}
     credentials-path: ${GOOGLE_SHEETS_CREDENTIALS_PATH:}
