@@ -1,0 +1,24 @@
+[Unit]
+Description=OrdlyBot Telegram bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ordlybot
+Group=ordlybot
+WorkingDirectory=/var/lib/ordlybot
+EnvironmentFile=/etc/ordlybot/ordlybot.env
+ExecStart=/usr/bin/java $JAVA_OPTS -jar /opt/ordlybot/ordlybot.jar
+Restart=always
+RestartSec=10
+SuccessExitStatus=143
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/lib/ordlybot
+
+[Install]
+WantedBy=multi-user.target
