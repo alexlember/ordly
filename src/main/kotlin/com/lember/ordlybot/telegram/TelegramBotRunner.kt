@@ -20,6 +20,10 @@ class TelegramBotRunner(
 	private var pollingApplication: TelegramBotsLongPollingApplication? = null
 
 	override fun run(args: ApplicationArguments) {
+		if (properties.isTelegramOff) {
+			logger.info("Telegram polling bot is disabled by telegram.bot.is-telegram-off")
+			return
+		}
 		if (properties.token.isBlank()) {
 			logger.info("Telegram bot token is not configured; polling bot is disabled")
 			return

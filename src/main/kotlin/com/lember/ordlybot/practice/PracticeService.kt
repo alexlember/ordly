@@ -9,6 +9,7 @@ class PracticeService(
 	private val statsRepository: PracticeStatsRepository,
 ) {
 	private val states = ConcurrentHashMap<Long, UserState>()
+	private val queues = ConcurrentHashMap<Long, PracticeQueue>()
 
 	fun stateFor(telegramUserId: Long): UserState =
 		states.computeIfAbsent(telegramUserId) { UserState(telegramUserId = telegramUserId) }
@@ -17,23 +18,25 @@ class PracticeService(
 		statsRepository.touchUser(telegramUserId, username, firstName)
 	}
 
-	fun setMode(telegramUserId: Long, mode: PracticeMode): UserState =
-		updateState(telegramUserId) { it.copy(mode = mode, currentWordId = null) }
+	fun resetQueues() {
+		queues.clear()
+		states.replaceAll { _, state -> state.copy(currentWordId = null) }
+	}
 
-	fun setCategory(telegramUserId: Long, category: WordCategory?): UserState =
-		updateState(telegramUserId) { it.copy(category = category, currentWordId = null) }
+	fun setMode(telegramUserId: Long, mode: PracticeMode): UserState {
+		queues.remove(telegramUserId)
+		return updateState(telegramUserId) { it.copy(mode = mode, currentWordId = null) }
+	}
+
+	fun setCategory(telegramUserId: Long, category: WordCategory?): UserState {
+		queues.remove(telegramUserId)
+		return updateState(telegramUserId) { it.copy(category = category, currentWordId = null) }
+	}
 
 	fun nextWord(telegramUserId: Long): WordCard? {
 		val state = stateFor(telegramUserId)
-		val candidates = wordRepository.findAll().filter { state.category == null || it.category == state.category }
-		if (candidates.isEmpty()) {
-			return null
-		}
-
-		val selected = when (state.mode) {
-			PracticeMode.NEWEST -> newestWord(candidates, state.currentWordId)
-			PracticeMode.REVIEW -> reviewWord(telegramUserId, candidates, state.currentWordId)
-		}
+		val queue = queueFor(telegramUserId, state)
+		val selected = queue.next() ?: return null
 
 		updateState(telegramUserId) { it.copy(currentWordId = selected.id) }
 		recordView(telegramUserId, selected)
@@ -54,19 +57,29 @@ class PracticeService(
 		)
 	}
 
-	private fun newestWord(candidates: List<WordCard>, currentWordId: Long?): WordCard =
-		candidates
-			.sortedByDescending { it.createdAt }
-			.nextAfter(currentWordId)
+	private fun queueFor(telegramUserId: Long, state: UserState): PracticeQueue =
+		queues.compute(telegramUserId) { _, existing ->
+			existing?.takeIf { it.matches(state) } ?: buildQueue(telegramUserId, state)
+		}!!
 
-	private fun reviewWord(telegramUserId: Long, candidates: List<WordCard>, currentWordId: Long?): WordCard {
-		val counts = statsRepository.viewCountsFor(telegramUserId)
-		return candidates
-			.sortedWith(
-				compareBy<WordCard> { counts[it.id]?.viewCount ?: 0 }
-					.thenBy { counts[it.id]?.lastViewedAt ?: it.createdAt },
-			)
-			.nextAfter(currentWordId)
+	private fun buildQueue(telegramUserId: Long, state: UserState): PracticeQueue {
+		val candidates = wordRepository.findAll()
+			.filter { state.category == null || it.category == state.category }
+		val sorted = when (state.mode) {
+			PracticeMode.NEWEST -> candidates.sortedByDescending { it.createdAt }
+			PracticeMode.REVIEW -> {
+				val counts = statsRepository.viewCountsFor(telegramUserId)
+				candidates.sortedWith(
+					compareBy<WordCard> { counts[it.id]?.viewCount ?: 0 }
+						.thenBy { counts[it.id]?.lastViewedAt ?: it.createdAt },
+				)
+			}
+		}
+		return PracticeQueue(
+			mode = state.mode,
+			category = state.category,
+			words = sorted,
+		)
 	}
 
 	private fun recordView(telegramUserId: Long, word: WordCard) {
@@ -76,11 +89,23 @@ class PracticeService(
 	private fun updateState(telegramUserId: Long, transform: (UserState) -> UserState): UserState =
 		states.compute(telegramUserId) { _, existing -> transform(existing ?: UserState(telegramUserId)) }!!
 
-	private fun List<WordCard>.nextAfter(currentWordId: Long?): WordCard {
-		if (currentWordId == null) {
-			return first()
+	private class PracticeQueue(
+		private val mode: PracticeMode,
+		private val category: WordCategory?,
+		private val words: List<WordCard>,
+	) {
+		private var nextIndex = 0
+
+		fun matches(state: UserState): Boolean =
+			mode == state.mode && category == state.category
+
+		fun next(): WordCard? {
+			if (words.isEmpty()) {
+				return null
+			}
+			val selected = words[nextIndex]
+			nextIndex = (nextIndex + 1) % words.size
+			return selected
 		}
-		val currentIndex = indexOfFirst { it.id == currentWordId }
-		return if (currentIndex == -1 || currentIndex == lastIndex) first() else this[currentIndex + 1]
 	}
 }

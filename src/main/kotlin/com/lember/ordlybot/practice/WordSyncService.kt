@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service
 class WordSyncService(
 	private val wordSource: WordSource,
 	private val runtimeStore: JdbcRuntimeStore,
+	private val practiceService: PracticeService,
 ) {
 	private val logger = LoggerFactory.getLogger(javaClass)
 
@@ -15,12 +16,16 @@ class WordSyncService(
 		val sourceWords = wordSource.fetchWords()
 		val result = runtimeStore.importWords(sourceWords)
 		logger.info(
-			"Spreadsheet word sync finished: fetched={}, imported={}, duplicatesSkipped={}, invalidSkipped={}",
+			"Spreadsheet word sync finished: fetched={}, imported={}, updated={}, duplicatesSkipped={}, invalidSkipped={}",
 			result.fetched,
 			result.imported,
+			result.updated,
 			result.duplicatesSkipped,
 			result.invalidSkipped,
 		)
+		if (result.imported > 0 || result.updated > 0) {
+			practiceService.resetQueues()
+		}
 		return result
 	}
 }

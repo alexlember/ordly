@@ -6,4 +6,5 @@ import org.springframework.boot.context.properties.ConfigurationProperties
 data class TelegramBotProperties(
 	val token: String = "",
 	val username: String = "",
+	val isTelegramOff: Boolean = false,
 )

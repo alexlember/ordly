@@ -30,6 +30,7 @@ class JdbcRuntimeStore(
 
 	fun importWords(words: List<WordCard>): WordImportResult {
 		var imported = 0
+		var updated = 0
 		var duplicatesSkipped = 0
 		var invalidSkipped = 0
 		words.sortedBy { it.createdAt }.forEach { word ->
@@ -38,6 +39,9 @@ class JdbcRuntimeStore(
 				invalidSkipped++
 				return@forEach
 			}
+			val payloadJson = objectMapper.writeValueAsString(word.toPayload())
+			val createdAt = word.createdAt.toString()
+			val importedAt = Instant.now().toString()
 
 			val inserted = jdbcTemplate.update(
 				"""
@@ -47,20 +51,43 @@ class JdbcRuntimeStore(
 				""".trimIndent(),
 				word.category.name,
 				canonicalForm,
-				objectMapper.writeValueAsString(word.toPayload()),
-				word.createdAt.toString(),
-				Instant.now().toString(),
+				payloadJson,
+				createdAt,
+				importedAt,
 			)
 			if (inserted == 1) {
 				imported++
 			} else {
-				duplicatesSkipped++
+				val existing = jdbcTemplate.query(
+					"SELECT payload_json, created_at FROM words WHERE type = ? AND canonical_form = ?",
+					{ rs, _ -> rs.getString("payload_json") to rs.getString("created_at") },
+					word.category.name,
+					canonicalForm,
+				).firstOrNull()
+				if (existing != null && (existing.first != payloadJson || existing.second != createdAt)) {
+					jdbcTemplate.update(
+						"""
+							UPDATE words
+							SET payload_json = ?, created_at = ?, imported_at = ?
+							WHERE type = ? AND canonical_form = ?
+						""".trimIndent(),
+						payloadJson,
+						createdAt,
+						importedAt,
+						word.category.name,
+						canonicalForm,
+					)
+					updated++
+				} else {
+					duplicatesSkipped++
+				}
 			}
 		}
 		reloadRuntimeState()
 		return WordImportResult(
 			fetched = words.size,
 			imported = imported,
+			updated = updated,
 			duplicatesSkipped = duplicatesSkipped,
 			invalidSkipped = invalidSkipped,
 		)

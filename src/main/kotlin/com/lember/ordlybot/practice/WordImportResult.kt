@@ -5,4 +5,5 @@ data class WordImportResult(
 	val imported: Int,
 	val duplicatesSkipped: Int,
 	val invalidSkipped: Int,
+	val updated: Int = 0,
 )

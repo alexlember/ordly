@@ -43,6 +43,10 @@ Run a local smoke check with mock words:
 ./gradlew bootRun --args='--spring.profiles.active=dev'
 ```
 
+The dev profile disables Telegram polling and uses mock words by default.
+
+Practice strategy tests also use the real spreadsheet snapshot in `src/test/resources/words.csv`.
+
 ## Docs
 
 - EC2 deploy: [deploy/ec2/README.md](deploy/ec2/README.md)

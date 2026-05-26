@@ -1,2 +1,6 @@
+telegram:
+  bot:
+    is-telegram-off: true
+
 words:
   source: mock

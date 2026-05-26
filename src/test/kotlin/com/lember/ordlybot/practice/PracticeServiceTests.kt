@@ -2,6 +2,7 @@ package com.lember.ordlybot.practice
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class PracticeServiceTests {
@@ -28,6 +29,20 @@ class PracticeServiceTests {
 		assertEquals("skriva", first?.swedish?.first())
 		assertEquals("äta", second?.swedish?.first())
 		assertEquals(first, third)
+	}
+
+	@Test
+	fun `next does not repeat until selected category queue is exhausted`() {
+		val userId = 111L
+
+		service.setCategory(userId, WordCategory.VERBS)
+		service.setMode(userId, PracticeMode.NEWEST)
+
+		val firstCycle = List(2) { requireNotNull(service.nextWord(userId)) }
+		val secondCycleFirst = service.nextWord(userId)
+
+		assertEquals(2, firstCycle.map { it.id }.toSet().size)
+		assertEquals(firstCycle.first().id, secondCycleFirst?.id)
 	}
 
 	@Test
@@ -59,6 +74,22 @@ class PracticeServiceTests {
 		assertEquals(2, stats.wordsViewed)
 		assertEquals(1, stats.viewsByCategory[WordCategory.NOUNS])
 		assertEquals(1, stats.viewsByCategory[WordCategory.ADJECTIVES])
+	}
+
+	@Test
+	fun `reset queues restarts current user ordering`() {
+		val userId = 404L
+
+		service.setCategory(userId, WordCategory.VERBS)
+		service.setMode(userId, PracticeMode.NEWEST)
+		val first = service.nextWord(userId)
+		service.nextWord(userId)
+
+		service.resetQueues()
+		val afterReset = service.nextWord(userId)
+
+		assertEquals(first?.id, afterReset?.id)
+		assertTrue(service.stateFor(userId).currentWordId != null)
 	}
 
 	private class InMemoryPracticeStatsRepository : PracticeStatsRepository {

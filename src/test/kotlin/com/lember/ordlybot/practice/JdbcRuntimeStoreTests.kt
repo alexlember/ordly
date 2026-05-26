@@ -23,7 +23,7 @@ class JdbcRuntimeStoreTests {
 	}
 
 	@Test
-	fun `imports words into RAM and skips duplicates by category and canonical form`() {
+	fun `imports words into RAM and updates changed duplicates by category and canonical form`() {
 		val first = word(
 			category = WordCategory.VERBS,
 			swedish = listOf("äta", "äter", "åt", "ätit"),
@@ -38,7 +38,8 @@ class JdbcRuntimeStoreTests {
 
 		assertEquals(2, result.fetched)
 		assertEquals(1, result.imported)
-		assertEquals(1, result.duplicatesSkipped)
+		assertEquals(1, result.updated)
+		assertEquals(0, result.duplicatesSkipped)
 		assertEquals(1, store.findAll().size)
 		assertNotNull(store.findAll().single().id)
 	}

@@ -9,6 +9,7 @@ telegram:
   bot:
     token: ${TELEGRAM_BOT_TOKEN:}
     username: ${TELEGRAM_BOT_USERNAME:OrdlyBot}
+    is-telegram-off: ${IS_TELEGRAM_OFF:false}
 
 words:
   source: ${WORDS_SOURCE:google}
