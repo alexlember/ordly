@@ -1,6 +1,6 @@
 # Deploy OrdlyBot to EC2 t4g.micro
 
-OrdlyBot is a Spring Boot Kotlin application. The runnable jar is CPU-architecture independent, so it can be built locally and run on an ARM64 EC2 instance as long as the server has Java 21.
+OrdlyBot is a Spring Boot Kotlin application. The runnable jar is CPU-architecture independent, so it can be built locally and run on an ARM64 EC2 instance as long as the server has Java 17.
 
 Recommended EC2 setup:
 
@@ -23,11 +23,11 @@ SSH into the instance:
 ssh -i secrets/ordly.pem ubuntu@ec2-54-159-214-86.compute-1.amazonaws.com
 ```
 
-Install Java 21:
+Install Java 17:
 
 ```bash
 sudo apt update
-sudo apt install -y openjdk-21-jre-headless
+sudo apt install -y openjdk-17-jre-headless
 java -version
 ```
 
@@ -120,7 +120,7 @@ deploy/ec2/setup-ubuntu.sh ubuntu@ec2-54-159-214-86.compute-1.amazonaws.com secr
 
 The setup script:
 
-1. Installs Java 21.
+1. Installs Java 17.
 2. Creates the `ordlybot` system user and directories.
 3. Installs `ordlybot.service`.
 4. Uploads `secrets/ordlybot.env` to `/etc/ordlybot/ordlybot.env`.

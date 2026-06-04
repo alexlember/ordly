@@ -6,6 +6,7 @@ import jakarta.annotation.PostConstruct
 import org.slf4j.LoggerFactory
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Transactional
 import java.sql.ResultSet
 import java.time.Instant
 import java.time.LocalDate
@@ -28,6 +29,7 @@ class JdbcRuntimeStore(
 		reloadRuntimeState()
 	}
 
+	@Transactional
 	fun importWords(words: List<WordCard>): WordImportResult {
 		var imported = 0
 		var updated = 0

@@ -43,7 +43,7 @@ if ! command -v apt >/dev/null 2>&1; then
 fi
 
 sudo apt update
-sudo apt install -y openjdk-21-jre-headless
+sudo apt install -y openjdk-17-jre-headless
 
 if ! getent group "${APP_GROUP}" >/dev/null 2>&1; then
   sudo groupadd --system "${APP_GROUP}"

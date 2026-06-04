@@ -17,7 +17,7 @@ It imports spreadsheet rows into SQLite, keeps a RAM cache for fast practice sel
 
 - Kotlin
 - Spring Boot
-- Java 21
+- Java 17
 - SQLite
 - Telegram Bots Java library
 - Google Sheets API
